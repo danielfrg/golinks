@@ -1,45 +1,48 @@
-# Agent Instructions
+# Laravel for Rust Application
 
-Golinks is a self-hosted short-link service.
-It builds one Go binary that serves redirects, a
-Huma HTTP API, an MCP endpoint, and an embedded Svelte 5 frontend backed by SQLite.
+This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
 
-Read `PRODUCT.md` for user intent and `DESIGN.md` before changing the frontend.
+## Project Layout
 
-The `README.md` and `justfile` own setup and usage.
-They are written for humans: avoid big restructures, but update them when changes are user facing.
+- `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
+- `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
+- `src/http/handlers/` — Request handlers organized by resource.
+- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
+- `src/models/` — Database models and factories.
+- `src/config/` — Application configuration structs.
+- `src/console/` — Console commands.
+- `src/events/` & `src/listeners/` — Application events and listeners.
+- `database/migrations/` — SQL migrations.
+- `resources/js/pages/` — Inertia React page components.
+- `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
-## Architecture
+## Commands
 
-- Go for the API in /cmd and /internal.
-- TypeScript and Svelte 5 for the frontend in /frontend.
-- Should build into a single binary with an embedded frontend.
+- Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
+- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
+- Lint Rust: `cargo clippy --all-targets`
+- Format Rust: `cargo fmt`
+- Typecheck frontend: `npm run types:check`
+- Lint/format frontend: `npm run check` / `npm run check:fix`
+- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
 
-## Behavior Invariants
+## Conventions
 
-- Keep SQLite rollback journaling; it supports databases on network storage.
-- All internal endpoints live under `/_/`; never reserve ordinary short names for operational routes.
-- MCP write tools use the same validation as the HTTP API.
+- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
+- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
+- Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
+- Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
+- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
 
-## Development
+## Skills
 
-Use the `just` commands (see the `justfile`):
+Load the relevant skill under `.agents/skills/` when working on these areas:
 
-- `just install`: install the frontend dependencies.
-- `just api`: run the Go API (serves the frontend embedded by the last `just build`).
-- `just frontend`: run the Vite dev server with HMR (proxies the API).
-- `just check`: gofmt, vet, race tests, oxfmt/oxlint, frontend tests and svelte-check.
-- `just build`: build the single binary with the embedded frontend.
-- `just run`: build, then run the binary.
-- `just image-check`: build the container image and run `scripts/container-smoke.sh`.
-
-## Frontend Conventions
-
-`DESIGN.md` owns the theme, typography, layout, and interaction rules; read it before changing the frontend.
-
-`frontend/src/design-system/` is synced from the shared design system and never edited by hand.
-App-specific styles live in `frontend/src/app.css`.
-
-main.ts imports the synced design-system CSS first, then palette.css if any, then app.css last, so app
-rules win ties with the theme; prefer tokens and class selectors over !important; never edit
-frontend/src/design-system/ (it is synced from the design-system repo with `pnpm sync`).
+- `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Rust style.
+- `database-and-models` — Models, typed queries, relationships, forward-only migrations, schema builder, and factories.
+- `validation-and-input` — Typed request bodies (`Valid<T>`), query structs (`Query<T>`), authorization hooks, and custom rules.
+- `auth-and-authorization` — Session/request authentication, auth pages, `#[policy]` structs, and permission checks.
+- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
+- `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
+- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
+- `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
