@@ -1,12 +1,18 @@
 <script lang="ts">
+
     let { error }: { error: { status: number; message: string } } = $props();
 </script>
 
-<div class="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-    <main class="flex items-center gap-4 text-[#706f6c]">
-        <span class="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-            {error.status}
-        </span>
-        <p class="text-sm">{error.message}</p>
-    </main>
-</div>
+<svelte:head>
+    <title>Golinks</title>
+</svelte:head>
+
+<header class="app-header">
+    <a class="app-title" href="/"><h1>Golinks</h1></a>
+</header>
+<main class="app-shell">
+    <div class="notice" role="alert">
+        <p>{error.status}: {error.message}</p>
+        <a class="text-link" href="/">Back to links</a>
+    </div>
+</main>

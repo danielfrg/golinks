@@ -15,6 +15,16 @@
 /node_modules
 /public/build
 /public/hot
+/public/_/preferences.js
 /storage/framework/sessions/
 /target
 Thumbs.db
+
+# Local data and backups
+/data
+/backups
+*.db
+*.db-*
+*.sqlite*
+*.jsonl
+*.csv
