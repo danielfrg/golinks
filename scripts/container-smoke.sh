@@ -144,7 +144,7 @@ start_server cli "$cli_volume"
 curl --fail --silent "$base/_/api/links" > "$smoke_dir/cli.json"
 cmp "$smoke_dir/expected.json" "$smoke_dir/cli.json"
 if docker run --rm --read-only -v "$smoke_dir:/backup:ro" \
-  -e 'DATABASE_URL=sqlite:///unwritable/golinks.sqlite?mode=rwc' "$image_ref" \
+  -e 'DATABASE_URL=sqlite:///unwritable/database.sqlite?mode=rwc' "$image_ref" \
   import --links /backup/golinks.jsonl 2>/dev/null; then
   echo 'Unwritable database should fail' >&2
   exit 1

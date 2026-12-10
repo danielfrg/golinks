@@ -24,7 +24,7 @@ fn image_options() -> String {
 fn file_database() -> Application {
     let dir = std::env::temp_dir().join(format!("golinks-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("golinks.sqlite");
+    let file = dir.join("database.sqlite");
     let _ = std::fs::remove_file(&file);
     let url = format!("sqlite://{}?{}", file.display(), image_options());
 

@@ -23,7 +23,7 @@ docker run -it \
 ```
 
 - Open [http://localhost:8080](http://localhost:8080)
-- The SQLite database is stored at `/data/golinks.sqlite`
+- The SQLite database is stored at `/data/database.sqlite`
 - The container runs as UID/GID 65532 with a read-only root; it writes only to `/data`
 
 Published images support Linux AMD64 and ARM64. `latest` tracks `main`.
@@ -101,7 +101,7 @@ so run it on a trusted network or behind an authenticated proxy.
 | --------------------------- | -------------------------------------------------------- |
 | `APP_URL`                   | `http://localhost:8000` (the image needs it set)         |
 | `APP_KEY`                   | none; generate one with `key:generate --show`            |
-| `DATABASE_URL`              | `sqlite:///data/golinks.sqlite?mode=rwc&journal_mode=delete&…` in the image |
+| `DATABASE_URL`              | `sqlite:///data/database.sqlite?mode=rwc&journal_mode=delete&…` in the image |
 | `GOLINKS_READONLY`          | `false`                                                  |
 | `GOLINKS_TRUSTED_HOSTS`     | unset (other hostnames the app is reached at)            |
 | `GOLINKS_MCP_ALLOWED_HOSTS` | unset (MCP allows localhost only)                        |

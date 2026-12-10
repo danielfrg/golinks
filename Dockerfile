@@ -42,7 +42,7 @@ ENV APP_ENV=production \
     SERVER_HOST=0.0.0.0 \
     SERVER_PORT=8080 \
     DB_CONNECTION=sqlite \
-    DATABASE_URL="sqlite:///data/golinks.sqlite?mode=rwc&journal_mode=delete&synchronous=full&busy_timeout=5000" \
+    DATABASE_URL="sqlite:///data/database.sqlite?mode=rwc&journal_mode=delete&synchronous=full&busy_timeout=5000" \
     SESSION_DRIVER=cookie \
     CACHE_STORE=memory \
     QUEUE_CONNECTION=sync
