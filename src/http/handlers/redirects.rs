@@ -25,10 +25,9 @@ pub async fn show(request: Request) -> laravel::Result<Response> {
     let link = match links::find_visited(short).await {
         Ok(link) => link,
         Err(Error::NotFound) if accepts_html(&request) => {
-            return Ok(super::links::page()
-                .await?
-                .with_status(StatusCode::NOT_FOUND)
-                .into_response());
+            let page = super::links::page().await?.with_status(StatusCode::NOT_FOUND);
+            // The page keeps the referrer within the app, as `/` does.
+            return Ok(page.into_response().with_header("referrer-policy", "same-origin"));
         }
         Err(Error::NotFound) => return Ok(not_found()),
         Err(error) => {

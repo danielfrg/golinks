@@ -11,10 +11,21 @@ use crate::links::url::Url;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
 
-/// A short link's destination must never learn which page or link led to it.
+/// A short link's destination must never learn which page or link led to it. The page's own
+/// requests keep the referrer within the app, so a failed save returns to the open editor.
 #[middleware]
 pub async fn referrer_policy(request: Request, next: Next) -> Response {
-    next.run(request).await.with_header("referrer-policy", "no-referrer")
+    let response = next.run(request).await;
+    if response.headers().contains_key("referrer-policy") {
+        return response;
+    }
+    response.with_header("referrer-policy", "no-referrer")
+}
+
+/// The page and its changes send the referrer to the app itself, and nowhere else.
+#[middleware]
+pub async fn same_origin_referrer(request: Request, next: Next) -> Response {
+    next.run(request).await.with_header("referrer-policy", "same-origin")
 }
 
 /// Guards changes through `/_/api`, which has no authentication: a browser page of another site

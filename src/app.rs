@@ -2,7 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia};
 
 use crate::config::golinks::Golinks;
-use crate::http::middleware::{HandleInertiaRequests, parse_allowed_hosts, referrer_policy};
+use crate::http::middleware::{HandleInertiaRequests, parse_allowed_hosts, referrer_policy, same_origin_referrer};
 use crate::{http, routes};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -45,7 +45,8 @@ pub fn configure() -> ApplicationBuilder {
             middleware.trust_hosts(trusted_hosts(&config.app.url, config.section::<Golinks>()));
 
             middleware.append(referrer_policy).web(|web| {
-                web.append(inertia::middleware(HandleInertiaRequests));
+                web.append(same_origin_referrer)
+                    .append(inertia::middleware(HandleInertiaRequests));
             });
         })
 }

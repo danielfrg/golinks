@@ -153,3 +153,18 @@ async fn old_routes_still_lead_to_the_directory(app: Application) {
         .assert_header("content-type", "application/opensearchdescription+xml")
         .assert_see(r#"template="http://go.test/{searchTerms}""#);
 }
+
+#[laravel::test]
+async fn destinations_never_learn_the_referrer_but_the_page_keeps_its_own(app: Application) {
+    links::insert("wiki", "https://host/").await.unwrap();
+    app.get("/wiki").await.assert_header("referrer-policy", "no-referrer");
+    app.get("/_/readyz")
+        .await
+        .assert_header("referrer-policy", "no-referrer");
+    // A failed save goes back to the open editor, which needs the page's own referrer.
+    app.get("/").await.assert_header("referrer-policy", "same-origin");
+    app.get("/missing")
+        .header("accept", "text/html")
+        .await
+        .assert_header("referrer-policy", "same-origin");
+}
