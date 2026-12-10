@@ -14,6 +14,11 @@ use parse::Templates;
 
 const NAME: &str = "destination";
 
+/// Go's `strconv.Quote`.
+pub fn go_quote(s: &str) -> String {
+    fmt::quote(s)
+}
+
 /// A parsed destination template.
 pub struct Template(Templates);
 

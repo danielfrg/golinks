@@ -14,6 +14,7 @@ export default defineConfig({
             'bootstrap/ssr/**',
             'storage/**',
             'target/**',
+            'tests/fixtures/**',
             'resources/js/design-system/**',
             // node:test's `test()` returns a promise nothing awaits.
             'resources/js/**/*.test.ts',
@@ -24,7 +25,7 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**', 'resources/js/design-system/**'],
+        ignorePatterns: ['**/*.md', 'resources/views/**', 'resources/js/design-system/**', 'tests/fixtures/**'],
     },
     plugins: lazyPlugins(() => [
         laravel({

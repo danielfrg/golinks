@@ -22,22 +22,22 @@ pub async fn detail(Params(short): Params<String>, request: Request) -> laravel:
         Err(_) => return Ok(text(StatusCode::INTERNAL_SERVER_ERROR, "Could not load link")),
     };
     if accepts_html(&request) {
-        return Ok(found(&format!("/?edit={}", query_escape(&link.short))));
+        return Ok(redirect(&format!("/?edit={}", query_escape(&link.short))));
     }
 
     Ok(format!("{}\n", go_json(&Legacy::from(&link))).with_header("content-type", "application/json"))
 }
 
 pub async fn all() -> Response {
-    found("/")
+    redirect("/")
 }
 
 pub async fn search(Query(search): Query<Search>) -> Response {
-    found(&format!("/?q={}", query_escape(&search.q)))
+    redirect(&format!("/?q={}", query_escape(&search.q)))
 }
 
 pub async fn help() -> Response {
-    found("/?help=1")
+    redirect("/?help=1")
 }
 
 pub async fn opensearch() -> Response {
@@ -85,6 +85,13 @@ pub fn found(location: &str) -> Response {
         Ok(location) => StatusCode::FOUND.with_header("location", location),
         Err(_) => text(StatusCode::INTERNAL_SERVER_ERROR, "Invalid redirect"),
     }
+}
+
+/// Go's `http.Redirect`: a `302` with a short HTML body that links to the page.
+fn redirect(location: &str) -> Response {
+    let body = format!("<a href=\"{}\">Found</a>.\n\n", xml_escape(location));
+    body.with_status(StatusCode::FOUND)
+        .with_headers([("location", location), ("content-type", "text/html; charset=utf-8")])
 }
 
 /// Go's `http.NotFound`.

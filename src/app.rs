@@ -2,8 +2,8 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia};
 
 use crate::config::golinks::Golinks;
-use crate::http::middleware::{HandleInertiaRequests, referrer_policy};
-use crate::routes;
+use crate::http::middleware::{HandleInertiaRequests, parse_allowed_hosts, referrer_policy};
+use crate::{http, routes};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
@@ -25,12 +25,19 @@ pub fn configure() -> ApplicationBuilder {
                 .is_read_only()
                 .map_err(laravel::Error::msg)?;
             public_origin(&config.app.url).map_err(laravel::Error::msg)?;
+            parse_allowed_hosts(&config.section::<Golinks>().mcp_allowed_hosts)
+                .map_err(|problem| laravel::Error::msg(format!("GOLINKS_MCP_ALLOWED_HOSTS: {problem}")))?;
 
             Ok(())
+        })
+        .with_errors(|errors, _| {
+            errors.respond(http::errors::respond);
         })
         .with_routing(|routing, _| {
             routing
                 .web(routes::web::routes)
+                .routes(routes::api::routes)
+                .routes(routes::mcp::routes)
                 .routes(routes::internal::routes)
                 .health("/_/healthz");
         })
