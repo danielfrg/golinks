@@ -1,9 +1,9 @@
 name: CI
 
+# Run by the Build Image workflow, so an image is only published from code that passed.
 on:
-    push:
-        branches: [main, master, 0.x]
-    pull_request:
+    workflow_call:
+    workflow_dispatch:
 
 permissions:
     contents: read
@@ -16,25 +16,11 @@ jobs:
     rust:
         name: Rust
         runs-on: ubuntu-latest
-        services:
-            postgres:
-                image: postgres:18-alpine
-                env:
-                    POSTGRES_PASSWORD: password
-                    POSTGRES_DB: laravel
-                ports:
-                    - 5432:5432
-                options: >-
-                    --health-cmd "pg_isready -U postgres"
-                    --health-interval 5s
-                    --health-timeout 5s
-                    --health-retries 10
         env:
             CARGO_TERM_COLOR: always
             CARGO_INCREMENTAL: 0
             # Override .cargo/config.toml's shared local build-dir for rust-cache...
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
         steps:
             - uses: actions/checkout@v7
 
@@ -61,19 +47,30 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
+            - uses: pnpm/action-setup@v6
+              with:
+                  version: '10.28.0'
+
             - uses: actions/setup-node@v7
               with:
                   node-version: 24
-                  cache: npm
+                  cache: pnpm
 
             - name: Install dependencies
-              run: npm ci
+              run: pnpm install --frozen-lockfile
 
             - name: Typecheck
-              run: npm run types:check
+              run: pnpm types:check
+              env:
+                  # svelte-check reads vite.config.ts, whose Laravel plugin refuses to load on CI
+                  # unless it is told this is not a dev server.
+                  LARAVEL_BYPASS_ENV_CHECK: 1
 
             - name: Lint and format
-              run: npm run check
+              run: pnpm check
+
+            - name: Unit tests
+              run: pnpm test
 
             - name: Build assets
-              run: npm run build
+              run: pnpm build

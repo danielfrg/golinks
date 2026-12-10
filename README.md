@@ -17,26 +17,16 @@ Go links are intuitive, easy-to-remember short links.
 docker run -it \
   -p 127.0.0.1:8080:8080 \
   -v golinks-data:/data \
-  -e GOLINKS_PUBLIC_URL=http://localhost:8080 \
+  -e APP_URL=http://localhost:8080 \
+  -e APP_KEY=$(docker run --rm ghcr.io/danielfrg/golinks:latest key:generate --show) \
   ghcr.io/danielfrg/golinks:latest
 ```
 
 - Open [http://localhost:8080](http://localhost:8080)
-- The SQLite database is stored at `/data/golinks.db`
-- The container runs as UID/GID 65532
+- The SQLite database is stored at `/data/golinks.sqlite`
+- The container runs as UID/GID 65532 with a read-only root; it writes only to `/data`
 
 Published images support Linux AMD64 and ARM64. `latest` tracks `main`.
-
-### Standalone
-
-Build a single executable with `just build` (see [Development](#development)),
-then run:
-
-```zsh
-./golinks
-```
-
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080).
 
 ## Usage
 
@@ -53,8 +43,7 @@ https://www.google.com/{{if .Path}}search?q={{QueryEscape .Path}}{{end}}
 ```
 
 Use **Try a path** in the editor to preview a template. Add `+` to a short
-link (`go/name+`) to open its details instead of redirecting. API documentation
-is at `/_/api/docs`.
+link (`go/name+`) to open its details instead of redirecting.
 
 ### Browser redirects
 
@@ -81,9 +70,16 @@ Use **Export links** and **Import links** in the footer to move links between
 instances as JSONL files. Or with the CLI:
 
 ```shell
-export GOLINKS_DATABASE=./data/restored.db
-golinks import --links /path/to/golinks.jsonl --stats /path/to/golinks-stats.csv
+docker run --rm -v golinks-data:/data -v "$PWD:/backup:ro" ghcr.io/danielfrg/golinks:latest \
+  import --links /backup/golinks.jsonl --stats /backup/golinks-stats.csv
 ```
+
+### API
+
+Scripts can manage links through the JSON API under `/_/api`: `GET`/`POST /_/api/links`,
+`GET`/`PUT`/`DELETE /_/api/links/{short}`, `GET /_/api/settings`, `POST /_/api/resolve`
+(preview a destination) and `POST /_/api/import`. Changes need the `X-Golink: 1` header and a
+JSON body.
 
 ### MCP
 
@@ -92,7 +88,7 @@ Tools: `search_links`, `get_link`, `resolve_link`, `create_link`, and
 `update_link`.
 
 MCP only accepts requests addressed to localhost. Behind a proxy, set
-`GOLINKS_MCP_ALLOWED_HOSTS` to your public hostname.
+`GOLINKS_MCP_ALLOWED_HOSTS` to the hostnames agents use.
 
 ### Security
 
@@ -101,38 +97,38 @@ so run it on a trusted network or behind an authenticated proxy.
 
 ## Configuration
 
-| Variable                    | Default                                      |
-| --------------------------- | -------------------------------------------- |
-| `GOLINKS_ADDR`              | `127.0.0.1:8080`                             |
-| `GOLINKS_DATABASE`          | `./data/golinks.db`                          |
-| `GOLINKS_PUBLIC_URL`        | `http://127.0.0.1:8080`                      |
-| `GOLINKS_READONLY`          | `false`                                      |
-| `GOLINKS_MCP_ALLOWED_HOSTS` | unset (MCP allows localhost only)            |
-| `GOLINKS_API_TARGET`        | `http://127.0.0.1:8080` (frontend dev proxy) |
+| Variable                    | Default                                                  |
+| --------------------------- | -------------------------------------------------------- |
+| `APP_URL`                   | `http://localhost:8000` (the image needs it set)         |
+| `APP_KEY`                   | none; generate one with `key:generate --show`            |
+| `DATABASE_URL`              | `sqlite:///data/golinks.sqlite?mode=rwc&journal_mode=delete&…` in the image |
+| `GOLINKS_READONLY`          | `false`                                                  |
+| `GOLINKS_TRUSTED_HOSTS`     | unset (other hostnames the app is reached at)            |
+| `GOLINKS_MCP_ALLOWED_HOSTS` | unset (MCP allows localhost only)                        |
+| `SERVER_HOST`, `SERVER_PORT`| `0.0.0.0`, `8080` in the image                           |
 
-For a reverse proxy, set `GOLINKS_PUBLIC_URL` to its public origin. Liveness
-is `/_/healthz`; readiness is `/_/readyz`.
+`APP_URL` is the origin short links are shown under. In production the app only answers
+its own hosts: the `APP_URL` host and its subdomains, localhost, `GOLINKS_TRUSTED_HOSTS` and
+`GOLINKS_MCP_ALLOWED_HOSTS`. Liveness is `/_/healthz` (answered on any host); readiness is
+`/_/readyz`. Keep `journal_mode=delete` in `DATABASE_URL`: the database may live on network
+storage.
 
 ## Development
 
-Requires Go 1.27, Node 26, pnpm 10, and just.
-
-Start the API and Frontend in two terminals:
+Requires Rust, Node 26, pnpm 10, and just.
 
 ```shell
-# Terminal 1:
+cp .env.example .env
 just install
-just api
-
-# Terminal 2:
-just frontend
+cargo run -- key:generate
+just dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite proxies API requests
-to the Go server. Run `just check` before sending changes. See `AGENTS.md` for
-project structure and conventions.
+`just dev` runs the server and the Vite dev server together, restarting on changes. Open
+[http://localhost:8000](http://localhost:8000). Run `just check` before sending changes. See
+`AGENTS.md` for project structure and conventions.
 
-`frontend/src/design-system/` holds the theme and shared components, synced from
+`resources/js/design-system/` holds the theme and shared components, synced from
 the shared design system. Don't edit it by hand.
 
 ## Build
@@ -142,5 +138,5 @@ just build
 ```
 
 ```zsh
-just image-check
+just smoke
 ```
