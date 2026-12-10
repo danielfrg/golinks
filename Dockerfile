@@ -6,7 +6,6 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY vite.config.ts tsconfig.json ./
 COPY resources/ ./resources/
-COPY public/ ./public/
 # The build also writes resources/views/preferences.html, which the page includes.
 RUN pnpm build && test -s public/build/manifest.json && test -s resources/views/preferences.html
 
