@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import inertia from '@inertiajs/vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -36,13 +36,13 @@ export default defineConfig({
         inertia(),
         svelte(),
         {
-            // The root view loads this before anything else, so a saved color scheme never flashes the default.
+            // The root view includes this before anything else, so a saved color scheme never flashes
+            // the default. It is a view, not a public file, so no path but /_/ and /build/ is taken.
             name: 'preferences-script',
             buildStart() {
-                mkdirSync(fileURLToPath(new URL('./public/_', import.meta.url)), { recursive: true });
                 writeFileSync(
-                    fileURLToPath(new URL('./public/_/preferences.js', import.meta.url)),
-                    preferencesScript([colorScheme]),
+                    fileURLToPath(new URL('./resources/views/preferences.html', import.meta.url)),
+                    `<script>${preferencesScript([colorScheme])}</script>\n`,
                 );
             },
         },

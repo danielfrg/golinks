@@ -31,7 +31,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_routing(|routing, _| {
             routing
                 .web(routes::web::routes)
-                .routes(routes::health::routes)
+                .routes(routes::internal::routes)
                 .health("/_/healthz");
         })
         .with_middleware(|middleware, config| {
