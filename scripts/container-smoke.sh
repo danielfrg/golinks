@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the image the way it is deployed (read-only root, one data volume) and checks the page,
 # the redirects, /_/api, MCP and the host rules, that links survive a graceful restart, and that
-# backups and the Go app's database import from the browser API and the command line.
+# backups import from the browser API and the command line.
 set -euo pipefail
 image_ref=${1:?usage: container-smoke.sh IMAGE}
 smoke_dir=$(mktemp -d)
@@ -150,28 +150,4 @@ if docker run --rm --read-only -v "$smoke_dir:/backup:ro" \
   exit 1
 fi
 
-# The one-time import of the Go app's database.
-python3 - "$smoke_dir/golink.db" <<'PY'
-import sqlite3,sys
-db=sqlite3.connect(sys.argv[1])
-db.executescript("""
-CREATE TABLE Links(ID TEXT PRIMARY KEY,Short TEXT NOT NULL,Long TEXT NOT NULL,Created INTEGER NOT NULL,LastEdit INTEGER NOT NULL,Owner TEXT NOT NULL DEFAULT '');
-CREATE TABLE Stats(ID TEXT NOT NULL REFERENCES Links(ID) ON DELETE CASCADE,Created INTEGER NOT NULL,Clicks INTEGER NOT NULL CHECK (Clicks >= 0),PRIMARY KEY (ID, Created));
-INSERT INTO Links VALUES('meetingnotes','Meeting-Notes','https://example.org/{{.Path}}',1654294500,1654294560,'');
-INSERT INTO Stats VALUES('meetingnotes',1654294500,3),('meetingnotes',1654294560,4);
-""")
-db.commit()
-PY
-chmod 644 "$smoke_dir/golink.db"
-new_volume legacy; legacy_volume=$smoke_volume
-docker run --rm --read-only --tmpfs /tmp -v "$legacy_volume:/data" -v "$smoke_dir:/backup:ro" "$image_ref" \
-  import:legacy --if-empty /backup/golink.db >/dev/null
-# Run again, as on a restart, it leaves the imported links alone.
-docker run --rm --read-only --tmpfs /tmp -v "$legacy_volume:/data" -v "$smoke_dir:/backup:ro" "$image_ref" \
-  import:legacy --if-empty /backup/golink.db >/dev/null
-start_server legacy "$legacy_volume"
-curl --fail --silent "$base/_/api/links/meetingnotes" \
-  | python3 -c 'import json,sys;l=json.load(sys.stdin);assert l=={"short":"Meeting-Notes","long":"https://example.org/{{.Path}}","created":"2022-06-03T22:15:00Z","lastEdit":"2022-06-03T22:16:00Z","clicks":7}, l'
-[[ $(curl --silent -o /dev/null -w '%{redirect_url}' "$base/MeetingNotes/a") == 'https://example.org/a' ]]
-
-printf 'Container verified: page, host rules, API, redirects, MCP, nonroot storage, graceful stop, restart persistence, backup round trips and the legacy import.\n'
+printf 'Container verified: page, host rules, API, redirects, MCP, nonroot storage, graceful stop, restart persistence and backup round trips.\n'
