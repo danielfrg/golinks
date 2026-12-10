@@ -8,14 +8,6 @@ Read `PRODUCT.md` for user intent and `DESIGN.md` before changing the frontend.
 The `README.md` and `justfile` are for humans: keep them current when changes are
 user facing, avoid big restructures.
 
-## Migration
-
-The app was ported from a Go + Svelte implementation (on `main` before the port, commit
-`9b8d59c`). `src/console/import_legacy.rs` (`import:legacy <golink.db>`) copies that app's
-database once (`--if-empty` makes it a no-op once links exist, so it can run on every start) and is temporary: delete it with its tests in `tests/import.rs`, the legacy step
-of `scripts/container-smoke.sh` and the `rusqlite` dependency once production is imported.
-Remove this section then.
-
 ## Project Layout
 
 - `src/app.rs` — Application configuration (`Application::configure()`): settings checks, error shapes, routing, trusted hosts and middleware.
@@ -26,7 +18,7 @@ Remove this section then.
 - `src/actions/` — The operations every caller shares: `links.rs` (list, get, create, update, delete, visits, resolve) and `backups.rs` (JSON-lines and CSV export and import).
 - `src/links/` — Framework-free: names and destinations (`mod.rs`), and ports of Go's `text/template` (`template/`), `net/url` (`url.rs`) and time layouts (`time.rs`), so destinations expand exactly as they did in Go.
 - `src/mcp/` — The MCP endpoint: `mod.rs` answers JSON-RPC messages (stateless, one answer per POST), `tools.rs` holds the tools, `schema.rs` checks their arguments.
-- `src/console/` — `start` (what the container runs: migrations, then the server), `import` (backup files) and the temporary `import:legacy`.
+- `src/console/` — `start` (what the container runs: migrations, then the server) and `import` (backup files).
 - `src/config/` — `golinks.rs` holds the app's own settings (`GOLINKS_*`); `database.rs` stores times to the second.
 - `database/migrations/` — `links` and `link_clicks` (visits per minute).
 - `resources/js/pages/` — Inertia Svelte pages (`Links/Index.svelte`, `Error.svelte`).

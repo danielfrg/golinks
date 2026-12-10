@@ -1,5 +1,4 @@
 mod import;
-mod import_legacy;
 mod start;
 
 use std::io::Write;
