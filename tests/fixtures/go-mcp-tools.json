@@ -1,0 +1,304 @@
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Create a short link. Fails if its normalized name already exists.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "destination": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short",
+        "destination"
+      ],
+      "type": "object"
+    },
+    "name": "create_link",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "clicks": {
+          "type": "integer"
+        },
+        "created": {
+          "type": "string"
+        },
+        "lastEdit": {
+          "type": "string"
+        },
+        "long": {
+          "type": "string"
+        },
+        "public_url": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short",
+        "long",
+        "created",
+        "lastEdit",
+        "clicks",
+        "public_url"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Get a short link and its stored destination without visiting it.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "short": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short"
+      ],
+      "type": "object"
+    },
+    "name": "get_link",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "clicks": {
+          "type": "integer"
+        },
+        "created": {
+          "type": "string"
+        },
+        "lastEdit": {
+          "type": "string"
+        },
+        "long": {
+          "type": "string"
+        },
+        "public_url": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short",
+        "long",
+        "created",
+        "lastEdit",
+        "clicks",
+        "public_url"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Preview the immediate redirect, including relative aliases, without following it or recording a visit. query is a URL query string.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short"
+      ],
+      "type": "object"
+    },
+    "name": "resolve_link",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Search short links and destinations without visiting them. Sort by name or descending clicks.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "description": "Maximum results, 1 to 100 (default 20)",
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "offset": {
+          "description": "Zero-based result offset",
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "sort": {
+          "description": "name (default) or clicks",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "search_links",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "links": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "clicks": {
+                "type": "integer"
+              },
+              "created": {
+                "type": "string"
+              },
+              "lastEdit": {
+                "type": "string"
+              },
+              "long": {
+                "type": "string"
+              },
+              "public_url": {
+                "type": "string"
+              },
+              "short": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "short",
+              "long",
+              "created",
+              "lastEdit",
+              "clicks",
+              "public_url"
+            ],
+            "type": "object"
+          },
+          "type": [
+            "null",
+            "array"
+          ]
+        },
+        "next_offset": {
+          "type": [
+            "null",
+            "integer"
+          ]
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "links",
+        "total",
+        "next_offset"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Replace the destination of an existing short link.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "destination": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short",
+        "destination"
+      ],
+      "type": "object"
+    },
+    "name": "update_link",
+    "outputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "clicks": {
+          "type": "integer"
+        },
+        "created": {
+          "type": "string"
+        },
+        "lastEdit": {
+          "type": "string"
+        },
+        "long": {
+          "type": "string"
+        },
+        "public_url": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short",
+        "long",
+        "created",
+        "lastEdit",
+        "clicks",
+        "public_url"
+      ],
+      "type": "object"
+    }
+  }
+]
