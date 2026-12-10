@@ -165,7 +165,10 @@ PY
 chmod 644 "$smoke_dir/golink.db"
 new_volume legacy; legacy_volume=$smoke_volume
 docker run --rm --read-only --tmpfs /tmp -v "$legacy_volume:/data" -v "$smoke_dir:/backup:ro" "$image_ref" \
-  import:legacy /backup/golink.db >/dev/null
+  import:legacy --if-empty /backup/golink.db >/dev/null
+# Run again, as on a restart, it leaves the imported links alone.
+docker run --rm --read-only --tmpfs /tmp -v "$legacy_volume:/data" -v "$smoke_dir:/backup:ro" "$image_ref" \
+  import:legacy --if-empty /backup/golink.db >/dev/null
 start_server legacy "$legacy_volume"
 curl --fail --silent "$base/_/api/links/meetingnotes" \
   | python3 -c 'import json,sys;l=json.load(sys.stdin);assert l=={"short":"Meeting-Notes","long":"https://example.org/{{.Path}}","created":"2022-06-03T22:15:00Z","lastEdit":"2022-06-03T22:16:00Z","clicks":7}, l'

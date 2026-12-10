@@ -7,7 +7,8 @@ use laravel::time::Timestamp;
 use rusqlite::{Connection, OpenFlags};
 
 /// Import the links and visit history of the Go app's database (golink.db), which is only read.
-/// The database being imported into must have no links.
+/// The database being imported into must have no links; with `--if-empty`, a database that
+/// already has links is left alone and the command succeeds, so it can run on every start.
 ///
 /// Links keep their stored names, destinations and times as they are. History is summed per
 /// link and minute; history of links that no longer exist is not carried over.
@@ -15,6 +16,9 @@ use rusqlite::{Connection, OpenFlags};
 pub async fn import_legacy(
     /// The Go app's database file.
     path: String,
+    /// Do nothing, successfully, when the database already has links.
+    #[arg(long)]
+    if_empty: bool,
     console: &mut Console,
 ) -> laravel::Result<()> {
     super::migrate_new().await?;
@@ -22,6 +26,10 @@ pub async fn import_legacy(
         .scalar::<i64>()
         .await?
         .unwrap_or(0);
+    if existing > 0 && if_empty {
+        console.info("This database already has links; nothing to import.");
+        return Ok(());
+    }
     if existing > 0 {
         console.error("This database already has links. Import into an empty one.");
         return Err(laravel::Error::msg("the database is not empty"));

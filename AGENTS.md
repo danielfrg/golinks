@@ -12,7 +12,7 @@ user facing, avoid big restructures.
 
 The app was ported from a Go + Svelte implementation (on `main` before the port, commit
 `9b8d59c`). `src/console/import_legacy.rs` (`import:legacy <golink.db>`) copies that app's
-database once and is temporary: delete it with its tests in `tests/import.rs`, the legacy step
+database once (`--if-empty` makes it a no-op once links exist, so it can run on every start) and is temporary: delete it with its tests in `tests/import.rs`, the legacy step
 of `scripts/container-smoke.sh` and the `rusqlite` dependency once production is imported.
 Remove this section then.
 

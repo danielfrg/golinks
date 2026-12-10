@@ -73,6 +73,12 @@ async fn the_go_database_imports_with_its_history(app: Application) {
     assert_eq!(links::get("wiki").await.unwrap().clicks, 0, "deleted history returned");
 
     app.command_args(["import:legacy", &path]).await.assert_failed();
+    // As a step of every start, it imports once and then leaves the links alone.
+    app.command_args(["import:legacy", "--if-empty", &path])
+        .await
+        .assert_successful()
+        .assert_error_output_contains("nothing to import");
+    assert_eq!(links::get("wiki").await.unwrap().long, "https://example.org/new");
 }
 
 // Go: TestDatabaseUpgradeFailureLeavesDataIntact.
