@@ -69,12 +69,13 @@ jobs:
             cancel-in-progress: false
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            - name: Check that main has not moved on
+            - name: Check that the branch has not moved on
               id: ref
               env:
+                  RELEASE_REF: ${{ github.ref }}
                   RELEASE_SHA: ${{ github.sha }}
               run: |
-                  if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$RELEASE_SHA" ]]; then
+                  if [[ "$(git ls-remote origin "$RELEASE_REF" | cut -f1)" != "$RELEASE_SHA" ]]; then
                     # A newer run publishes.
                     echo 'current=false' >> "$GITHUB_OUTPUT"
                     exit 0
