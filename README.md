@@ -24,7 +24,7 @@ docker run -it \
 
 - Open [http://localhost:8080](http://localhost:8080)
 - The SQLite database is stored at `/data/database.sqlite`
-- The container runs as UID/GID 65532 with a read-only root; it writes only to `/data`
+- The container runs as UID/GID 65532 with a read-only root; it writes only to `/data` and `/tmp`
 
 Published images support Linux AMD64 and ARM64. `latest` tracks `main`.
 
@@ -99,9 +99,9 @@ so run it on a trusted network or behind an authenticated proxy.
 
 | Variable                    | Default                                                  |
 | --------------------------- | -------------------------------------------------------- |
-| `APP_URL`                   | `http://localhost:8000` (the image needs it set)         |
+| `APP_URL`                   | `http://localhost` (the image needs it set)              |
 | `APP_KEY`                   | none; generate one with `key:generate --show`            |
-| `DATABASE_URL`              | `sqlite:///data/database.sqlite?mode=rwc&journal_mode=delete&…` in the image |
+| `DATABASE_URL`              | `sqlite:///data/database.sqlite` in the image            |
 | `GOLINKS_READONLY`          | `false`                                                  |
 | `GOLINKS_TRUSTED_HOSTS`     | unset (other hostnames the app is reached at)            |
 | `GOLINKS_MCP_ALLOWED_HOSTS` | unset (MCP allows localhost only)                        |
@@ -110,17 +110,35 @@ so run it on a trusted network or behind an authenticated proxy.
 `APP_URL` is the origin short links are shown under. In production the app only answers
 its own hosts: the `APP_URL` host and its subdomains, localhost, `GOLINKS_TRUSTED_HOSTS` and
 `GOLINKS_MCP_ALLOWED_HOSTS`. Liveness is `/_/healthz` (answered on any host); readiness is
-`/_/readyz`. Keep `journal_mode=delete` in `DATABASE_URL`: the database may live on network
-storage.
+`/_/readyz`. The database keeps SQLite's rollback journal and never a write-ahead log, so it
+may live on network storage; leave `DATABASE_URL` without parameters.
+
+### Upgrading from the Rust version
+
+Earlier images kept their links in `/data/database.sqlite` too, in a format this version
+does not write. It refuses to start on that file. To bring the links across, stop the old
+container, move the file aside and import it once:
+
+```shell
+docker run --rm -v golinks-data:/data busybox \
+  mv /data/database.sqlite /data/database.rust.sqlite
+docker run --rm -v golinks-data:/data ghcr.io/danielfrg/golinks:latest \
+  golinks:import /data/database.rust.sqlite
+```
+
+The old file is only read. The command prints how many links and visit counts it found and
+copied, and refuses a database that already has links. Delete `database.rust.sqlite` once the
+new version is serving.
 
 ## Development
 
-Requires Rust, Node 26, pnpm 10, and just.
+Requires Go 1.27, Node 26, pnpm 10, and just.
 
 ```shell
 cp .env.example .env
 just install
-cargo run -- key:generate
+go run . key:generate
+go run . migrate
 just dev
 ```
 

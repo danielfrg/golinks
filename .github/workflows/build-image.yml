@@ -4,7 +4,6 @@ on:
     pull_request:
     push:
         branches: [main]
-        tags: ['v*']
     workflow_dispatch:
 
 permissions:
@@ -46,11 +45,11 @@ jobs:
 
     publish:
         needs: [checks, container]
+        # Only main is published.
         if: >-
             github.repository == 'danielfrg/golinks' &&
-            ((github.event_name == 'push' &&
-            (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) ||
-            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+            github.ref == 'refs/heads/main' &&
+            (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         strategy:
             fail-fast: true
             matrix:
@@ -69,19 +68,14 @@ jobs:
             cancel-in-progress: false
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  fetch-depth: 0
-            - name: Validate publication ref
+            - name: Check that the branch has not moved on
               id: ref
               env:
                   RELEASE_REF: ${{ github.ref }}
                   RELEASE_SHA: ${{ github.sha }}
               run: |
-                  if [[ "$RELEASE_REF" == refs/tags/* ]]; then
-                    version="${RELEASE_REF#refs/tags/}"
-                    [[ "$version" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-                    git merge-base --is-ancestor "$RELEASE_SHA" origin/main
-                  elif [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$RELEASE_SHA" ]]; then
+                  if [[ "$(git ls-remote origin "$RELEASE_REF" | cut -f1)" != "$RELEASE_SHA" ]]; then
+                    # A newer run publishes.
                     echo 'current=false' >> "$GITHUB_OUTPUT"
                     exit 0
                   fi
@@ -94,8 +88,8 @@ jobs:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            # Each platform is built on its own kind of machine: compiling Rust under emulation
-            # takes far too long. The smoke job's cache makes this a rebuild of nothing.
+            # Each platform is built on its own kind of machine, as the smoke job built it: its
+            # cache makes this a rebuild of nothing.
             - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               if: steps.ref.outputs.current == 'true'
               with:
@@ -129,8 +123,7 @@ jobs:
                   flavor: latest=false
                   tags: |
                       type=raw,value=sha-${{ github.sha }}
-                      type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-                      type=semver,pattern={{version}}
+                      type=raw,value=latest
             - name: Join the platform images under the published tags
               env:
                   IMAGE: ghcr.io/danielfrg/golinks

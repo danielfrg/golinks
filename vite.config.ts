@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import inertia from '@inertiajs/vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -7,13 +7,14 @@ import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import { colorScheme } from './resources/js/lib/color-scheme';
 
+const preferences = `<script>${preferencesScript([colorScheme])}</script>\n`;
+
 export default defineConfig({
     lint: {
         ignorePatterns: [
             'public/**',
             'bootstrap/ssr/**',
             'storage/**',
-            'target/**',
             'tests/fixtures/**',
             'resources/js/design-system/**',
             // node:test's `test()` returns a promise nothing awaits.
@@ -31,27 +32,30 @@ export default defineConfig({
         laravel({
             input: 'resources/js/app.ts',
             refresh: ['resources/views/**'],
-            // The Rust server uses HTTP by default.
+            // The server speaks plain HTTP.
             detectTls: false,
         }),
         inertia(),
         svelte(),
         {
             // The root view includes this before anything else, so a saved color scheme never flashes
-            // the default. It is a view, not a public file, so no path but /_/ and /build/ is taken.
+            // the default. The server reads it from beside the built assets, so no path but /_/ and
+            // /build/ is taken.
             name: 'preferences-script',
-            buildStart() {
-                writeFileSync(
-                    fileURLToPath(new URL('./resources/views/preferences.html', import.meta.url)),
-                    `<script>${preferencesScript([colorScheme])}</script>\n`,
-                );
+            generateBundle() {
+                this.emitFile({ type: 'asset', fileName: 'preferences.html', source: preferences });
+            },
+            configureServer() {
+                const build = fileURLToPath(new URL('./public/build/', import.meta.url));
+                mkdirSync(build, { recursive: true });
+                writeFileSync(`${build}preferences.html`, preferences);
             },
         },
     ]),
     resolve: { alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) } },
     server: {
         host: 'localhost',
-        // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
-        watch: { ignored: ['**/storage/**', '**/target/**'] },
+        // The app writes to storage/, which is not a change to the frontend.
+        watch: { ignored: ['**/storage/**'] },
     },
 });
