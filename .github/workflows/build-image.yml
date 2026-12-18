@@ -3,8 +3,7 @@ name: Build Image
 on:
     pull_request:
     push:
-        # laravel-go is published by commit only, until it is merged.
-        branches: [main, laravel-go]
+        branches: [main]
     workflow_dispatch:
 
 permissions:
@@ -49,7 +48,7 @@ jobs:
         # Only main is published.
         if: >-
             github.repository == 'danielfrg/golinks' &&
-            (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/laravel-go') &&
+            github.ref == 'refs/heads/main' &&
             (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         strategy:
             fail-fast: true
@@ -124,7 +123,7 @@ jobs:
                   flavor: latest=false
                   tags: |
                       type=raw,value=sha-${{ github.sha }}
-                      type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+                      type=raw,value=latest
             - name: Join the platform images under the published tags
               env:
                   IMAGE: ghcr.io/danielfrg/golinks
