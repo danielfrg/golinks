@@ -3,7 +3,6 @@
 .env
 .env.backup
 .env.production
-/.cargo/config.local.toml
 /.codex
 /.cursor/
 /.idea
@@ -11,13 +10,13 @@
 /.vite
 /.vscode
 /.zed
+/app
+/golinks
 /bootstrap/ssr
 /node_modules
 /public/build
 /public/hot
-/resources/views/preferences.html
-/storage/framework/sessions/
-/target
+/storage/framework/air
 Thumbs.db
 
 # Local data and backups

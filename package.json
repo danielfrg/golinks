@@ -3,7 +3,7 @@
     "type": "module",
     "scripts": {
         "dev": "concurrently --kill-others --names server,vite --prefix-colors blue,magenta \"pnpm run dev:server\" \"pnpm run dev:vite\"",
-        "dev:server": "nodemon --watch src --watch database/migrations --watch database/schema --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,sql,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
+        "dev:server": "go run github.com/air-verse/air@v1.67.4",
         "dev:vite": "vp dev",
         "build": "vp build",
         "types:check": "svelte-check --tsconfig ./tsconfig.json",
@@ -26,7 +26,6 @@
         "@types/node": "^22.13.5",
         "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",
-        "nodemon": "3.1.11",
         "svelte-check": "^4.7.9",
         "vite-plus": "1.8.0"
     },
