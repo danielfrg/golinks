@@ -74,7 +74,19 @@ jobs:
                   RELEASE_REF: ${{ github.ref }}
                   RELEASE_SHA: ${{ github.sha }}
               run: |
-                  if [[ "$(git ls-remote origin "$RELEASE_REF" | cut -f1)" != "$RELEASE_SHA" ]]; then
+                  # Where the remote says the ref is. An answer that never comes is a failure: taking
+                  # it for "the branch moved on" would skip this platform and publish half an image.
+                  remote=''
+                  for _ in 1 2 3; do
+                    remote=$(git ls-remote origin "$RELEASE_REF" | cut -f1) || remote=''
+                    [[ -n "$remote" ]] && break
+                    sleep 5
+                  done
+                  if [[ -z "$remote" ]]; then
+                    echo 'The remote did not say where the ref is.' >&2
+                    exit 1
+                  fi
+                  if [[ "$remote" != "$RELEASE_SHA" ]]; then
                     # A newer run publishes.
                     echo 'current=false' >> "$GITHUB_OUTPUT"
                     exit 0
