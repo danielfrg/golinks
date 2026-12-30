@@ -16,7 +16,7 @@
     } from '@ui-sdk/svelte/select';
     import { ThemeToggle } from '@/design-system/custom/theme-toggle';
     import { colorScheme } from '@/lib/color-scheme';
-    import EmptyState from '@/components/EmptyState.svelte';
+    import { EmptyState } from '@/design-system/custom/empty-state';
     import LinkList from '@/components/LinkList.svelte';
     import LinkEditor from '@/components/LinkEditor.svelte';
     import TemplateHelp from '@/components/TemplateHelp.svelte';

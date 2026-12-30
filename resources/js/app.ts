@@ -1,5 +1,6 @@
 import './design-system/theme/tokens.css';
 import './design-system/theme/components.css';
+import './design-system/custom/empty-state/empty-state.css';
 import './design-system/custom/table/table.css';
 import './design-system/custom/theme-toggle/theme-toggle.css';
 import '../css/app.css';

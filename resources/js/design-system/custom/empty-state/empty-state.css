@@ -1,0 +1,55 @@
+/*
+ * EmptyState: a dashed surface with a heading, optional description, icon and action slot.
+ * Reads only tokens.css. Copy this folder into an app and import empty-state.css once.
+ */
+
+.ds-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-surface);
+  color: var(--muted);
+  text-align: center;
+}
+
+.ds-empty-state-icon {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  color: var(--muted);
+
+  & svg {
+    width: var(--size-icon);
+    height: var(--size-icon);
+  }
+}
+
+.ds-empty-state-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.ds-empty-state-description {
+  max-width: 38ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.ds-empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
